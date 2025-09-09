@@ -19,5 +19,12 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Seed job posts, applicants, and their relationships
+        $this->call([
+            JobPostSeeder::class,
+            ApplicantSeeder::class,
+            JobPostApplicantSeeder::class,
+        ]);
     }
 }
