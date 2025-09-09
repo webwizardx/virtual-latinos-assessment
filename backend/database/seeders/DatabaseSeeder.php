@@ -13,11 +13,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Create admin user
+        User::factory()->admin()->create([
+            'name' => 'Jonathan Alvarado',
+            'email' => 'jonathan.alvarado@virtuallatinos.com',
+            'password' => bcrypt('password'),
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Create test regular user
+        User::factory()->regular()->create([
+            'name' => 'Susan Ospina',
+            'email' => 'susan.ospina@virtuallatinos.com',
+            'password' => bcrypt('password'),
         ]);
 
         // Seed job posts, applicants, and their relationships
