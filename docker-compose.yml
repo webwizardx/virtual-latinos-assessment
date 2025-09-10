@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: vl_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: virtual_latinos
+      POSTGRES_USER: vl_user
+      POSTGRES_PASSWORD: vl_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - vl_network
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vl_backend
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: false
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: virtual_latinos
+      DB_USERNAME: vl_user
+      DB_PASSWORD: vl_password
+    volumes:
+      - ./backend:/var/www
+      - /var/www/vendor
+      - /var/www/node_modules
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    networks:
+      - vl_network
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: vl_frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: your-secret-key-here
+      BETTER_AUTH_URL: http://localhost:3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - vl_network
+
+volumes:
+  postgres_data:
+
+networks:
+  vl_network:
+    driver: bridge

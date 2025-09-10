@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth"
-import { apiKey } from "better-auth/plugins/api-key"
+import { apiKey } from "better-auth/plugins"
 import { headers } from "next/headers"
 
 export const auth = betterAuth({
