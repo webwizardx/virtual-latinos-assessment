@@ -16,10 +16,12 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination"
 import { Edit, Trash2, Search, Users } from "lucide-react"
-import type { JobPost, JobPostResponse } from "@/lib/types"
+import type { JobPost } from "@/lib/types"
+import type { JobPostsApiResponse } from "@/lib/api/job-posts"
 
 interface JobTableProps {
-  data: JobPostResponse
+  data: JobPostsApiResponse
+  isLoading?: boolean
   onEdit: (job: JobPost) => void
   onDelete: (jobId: number) => void
   onJobClick: (job: JobPost) => void
@@ -32,6 +34,7 @@ interface JobTableProps {
 
 export function JobTable({
   data,
+  isLoading = false,
   onEdit,
   onDelete,
   onJobClick,
@@ -43,7 +46,7 @@ export function JobTable({
 }: JobTableProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [departmentFilter, setDepartmentFilter] = useState("all")
-  const [statusFilter, setStatusFilter] = useState("all")
+  const [statusFilter, setStatusFilter] = useState<'all' | 'true' | 'false'>("all")
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value)
@@ -55,7 +58,7 @@ export function JobTable({
     onDepartmentFilter(value)
   }
 
-  const handleStatusChange = (value: string) => {
+  const handleStatusChange = (value: typeof statusFilter) => {
     setStatusFilter(value)
     onStatusFilter(value)
   }
@@ -172,6 +175,11 @@ export function JobTable({
               <SelectItem value="HR">HR</SelectItem>
               <SelectItem value="Product">Product</SelectItem>
               <SelectItem value="Operations">Operations</SelectItem>
+              <SelectItem value="Design">Design</SelectItem>
+              <SelectItem value="Data & Analytics">Data & Analytics</SelectItem>
+              <SelectItem value="Customer Success">Customer Success</SelectItem>
+              <SelectItem value="Business Operations">Business Operations</SelectItem>
+              <SelectItem value="Human Resources">Human Resources</SelectItem>
             </SelectContent>
           </Select>
 
@@ -181,8 +189,8 @@ export function JobTable({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="inactive">Inactive</SelectItem>
+              <SelectItem value="true">Active</SelectItem>
+              <SelectItem value="false">Inactive</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -202,7 +210,13 @@ export function JobTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.data.length === 0 ? (
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                  Loading job posts...
+                </TableCell>
+              </TableRow>
+            ) : data.data.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                   No job posts found.

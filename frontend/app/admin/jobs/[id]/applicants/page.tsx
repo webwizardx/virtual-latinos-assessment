@@ -7,76 +7,47 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ArrowLeft, Mail, Calendar } from "lucide-react"
-import type { Applicant } from "@/lib/types"
-
-// Mock data for job-specific applicants
-const mockJobApplicants: Record<number, { job: { id: number; title: string }; applicants: Applicant[] }> = {
-  1: {
-    job: { id: 1, title: "Senior Frontend Developer" },
-    applicants: [
-      {
-        id: 1,
-        first_name: "John",
-        last_name: "Doe",
-        email: "john.doe@example.com",
-        status: "reviewed",
-        pivot: { applied_at: "2024-01-15T10:30:00Z" },
-      },
-      {
-        id: 2,
-        first_name: "Jane",
-        last_name: "Smith",
-        email: "jane.smith@example.com",
-        status: "new",
-        pivot: { applied_at: "2024-01-16T14:20:00Z" },
-      },
-      {
-        id: 3,
-        first_name: "Mike",
-        last_name: "Johnson",
-        email: "mike.johnson@example.com",
-        status: "interviewed",
-        pivot: { applied_at: "2024-01-14T09:15:00Z" },
-      },
-    ],
-  },
-  2: {
-    job: { id: 2, title: "Product Manager" },
-    applicants: [
-      {
-        id: 4,
-        first_name: "Sarah",
-        last_name: "Wilson",
-        email: "sarah.wilson@example.com",
-        status: "new",
-        pivot: { applied_at: "2024-01-17T11:45:00Z" },
-      },
-    ],
-  },
-}
+import { jobPostsApi } from "@/lib/api/job-posts"
+import { useToast } from "@/hooks/use-toast"
+import type { Applicant, JobPost } from "@/lib/types"
+import type { ApplicantsApiResponse, JobPostApiResponse } from "@/lib/api/job-posts"
 
 export default function JobApplicantsPage() {
   const params = useParams()
   const router = useRouter()
+  const { toast } = useToast()
   const jobId = Number.parseInt(params.id as string)
 
-  const [jobData, setJobData] = useState<{ job: { id: number; title: string }; applicants: Applicant[] } | null>(null)
+  const [job, setJob] = useState<JobPost | null>(null)
+  const [applicants, setApplicants] = useState<Applicant[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Simulate API call to fetch job applicants
-    const fetchJobApplicants = async () => {
-      setLoading(true)
-      // In real implementation, this would be: await fetch(`/api/jobs/${jobId}/applicants`)
-      await new Promise((resolve) => setTimeout(resolve, 500)) // Simulate loading
+    const fetchData = async () => {
+      try {
+        setLoading(true)
 
-      const data = mockJobApplicants[jobId]
-      setJobData(data || null)
-      setLoading(false)
+        // Fetch job details and applicants in parallel
+        const [jobResponse, applicantsResponse] = await Promise.all([
+          jobPostsApi.getJobPost(jobId),
+          jobPostsApi.getJobPostApplicants(jobId)
+        ])
+
+        setJob(jobResponse.data)
+        setApplicants(applicantsResponse.data)
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: error instanceof Error ? error.message : "Failed to fetch data",
+          variant: "destructive",
+        })
+      } finally {
+        setLoading(false)
+      }
     }
 
-    fetchJobApplicants()
-  }, [jobId])
+    fetchData()
+  }, [jobId, toast])
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -90,13 +61,11 @@ export default function JobApplicantsPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "new":
+      case "pending":
         return "bg-blue-100 text-blue-800 hover:bg-blue-100"
       case "reviewed":
         return "bg-yellow-100 text-yellow-800 hover:bg-yellow-100"
-      case "interviewed":
-        return "bg-purple-100 text-purple-800 hover:bg-purple-100"
-      case "hired":
+      case "accepted":
         return "bg-green-100 text-green-800 hover:bg-green-100"
       case "rejected":
         return "bg-red-100 text-red-800 hover:bg-red-100"
@@ -115,7 +84,7 @@ export default function JobApplicantsPage() {
     )
   }
 
-  if (!jobData) {
+  if (!job) {
     return (
       <div className="container mx-auto py-6">
         <div className="flex items-center gap-4 mb-6">
@@ -149,8 +118,8 @@ export default function JobApplicantsPage() {
       {/* Job Info Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">Applicants for: {jobData.job.title}</CardTitle>
-          <CardDescription>Total applicants: {jobData.applicants.length}</CardDescription>
+          <CardTitle className="flex items-center gap-2">Applicants for: {job.title}</CardTitle>
+          <CardDescription>Total applicants: {applicants.length}</CardDescription>
         </CardHeader>
       </Card>
 
@@ -160,7 +129,7 @@ export default function JobApplicantsPage() {
           <CardTitle>Applicant List</CardTitle>
         </CardHeader>
         <CardContent>
-          {jobData.applicants.length === 0 ? (
+          {applicants.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">No applicants found for this job post.</div>
           ) : (
             <div className="rounded-lg border">
@@ -174,7 +143,7 @@ export default function JobApplicantsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {jobData.applicants.map((applicant) => (
+                  {applicants.map((applicant) => (
                     <TableRow key={applicant.id} className="hover:bg-muted/50">
                       <TableCell>
                         <div className="font-medium">

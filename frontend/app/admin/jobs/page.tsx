@@ -8,15 +8,17 @@ import { Plus } from "lucide-react"
 import { JobTable } from "@/components/job-table"
 import { JobDetailDrawer } from "@/components/job-detail-drawer"
 import { JobFormModal } from "@/components/job-form-modal"
-import { getMockJobPosts } from "@/lib/mock-data"
-import type { JobPost, JobPostResponse, CreateJobRequest } from "@/lib/types"
+import { jobPostsApi } from "@/lib/api/job-posts"
+import type { JobPost, CreateJobRequest } from "@/lib/types"
+import type { JobPostsApiResponse } from "@/lib/api/job-posts"
 
 export default function JobBoardPage() {
   const { toast } = useToast()
   const router = useRouter()
-  const [jobData, setJobData] = useState<JobPostResponse>({
+  const [jobData, setJobData] = useState<JobPostsApiResponse>({
     data: [],
-    meta: { current_page: 1, last_page: 1, total: 0, per_page: 10 },
+    meta: { current_page: 1, last_page: 1, total: 0, per_page: 15 },
+    message: "",
   })
   const [currentPage, setCurrentPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
@@ -27,16 +29,32 @@ export default function JobBoardPage() {
   const [isFormModalOpen, setIsFormModalOpen] = useState(false)
   const [editingJob, setEditingJob] = useState<JobPost | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+
+  const fetchJobPosts = async () => {
+    try {
+      setIsLoading(true)
+      const data = await jobPostsApi.getJobPosts(
+        currentPage,
+        15,
+        searchQuery || undefined,
+        departmentFilter !== "all" ? departmentFilter : undefined,
+        statusFilter !== "all" ? statusFilter : undefined,
+      )
+      setJobData(data)
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to fetch job posts",
+        variant: "destructive",
+      })
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   useEffect(() => {
-    const data = getMockJobPosts(
-      currentPage,
-      10,
-      searchQuery || undefined,
-      departmentFilter !== "all" ? departmentFilter : undefined,
-      statusFilter !== "all" ? statusFilter : undefined,
-    )
-    setJobData(data)
+    fetchJobPosts()
   }, [currentPage, searchQuery, departmentFilter, statusFilter])
 
   const handlePageChange = (page: number) => {
@@ -73,13 +91,21 @@ export default function JobBoardPage() {
     setIsDetailDrawerOpen(false)
   }
 
-  const handleDelete = (jobId: number) => {
-    // TODO: Implement delete confirmation dialog
-    console.log("Delete job:", jobId)
-    toast({
-      title: "Delete functionality",
-      description: "Delete confirmation will be implemented in a future update.",
-    })
+  const handleDelete = async (jobId: number) => {
+    try {
+      await jobPostsApi.deleteJobPost(jobId)
+      toast({
+        title: "Job Deleted",
+        description: "The job post has been successfully deleted.",
+      })
+      fetchJobPosts() // Refresh the list
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to delete job post",
+        variant: "destructive",
+      })
+    }
   }
 
   const handleAddNew = () => {
@@ -101,15 +127,14 @@ export default function JobBoardPage() {
     setIsSubmitting(true)
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500))
-
       if (editingJob) {
+        await jobPostsApi.updateJobPost(editingJob.id, data)
         toast({
           title: "Job Updated",
           description: `"${data.title}" has been successfully updated.`,
         })
       } else {
+        await jobPostsApi.createJobPost(data)
         toast({
           title: "Job Created",
           description: `"${data.title}" has been successfully created.`,
@@ -117,20 +142,11 @@ export default function JobBoardPage() {
       }
 
       handleCloseFormModal()
-
-      // Refresh data (in real app, this would refetch from API)
-      const refreshedData = getMockJobPosts(
-        currentPage,
-        10,
-        searchQuery || undefined,
-        departmentFilter !== "all" ? departmentFilter : undefined,
-        statusFilter !== "all" ? statusFilter : undefined,
-      )
-      setJobData(refreshedData)
+      fetchJobPosts() // Refresh the list
     } catch (error) {
       toast({
         title: "Error",
-        description: "Something went wrong. Please try again.",
+        description: error instanceof Error ? error.message : "Something went wrong. Please try again.",
         variant: "destructive",
       })
     } finally {
@@ -153,6 +169,7 @@ export default function JobBoardPage() {
 
       <JobTable
         data={jobData}
+        isLoading={isLoading}
         onEdit={handleEdit}
         onDelete={handleDelete}
         onJobClick={handleJobClick}

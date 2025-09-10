@@ -21,9 +21,18 @@ export interface Applicant {
   first_name: string
   last_name: string
   email: string
-  status: "new" | "reviewed" | "interviewed" | "rejected" | "hired"
+  phone?: string
+  resume_url?: string
+  cover_letter?: string
+  status: "pending" | "reviewed" | "accepted" | "rejected"
+  created_at: string
+  updated_at: string
   pivot: {
+    job_post_id: number
+    applicant_id: number
     applied_at: string
+    created_at: string
+    updated_at: string
   }
 }
 
@@ -31,9 +40,11 @@ export interface JobPost {
   id: number
   title: string
   description: string
-  department: "Engineering" | "Marketing" | "Sales" | "HR" | "Product" | "Operations"
+  department: string
   is_active: boolean
   created_at: string
+  updated_at: string
+  status: "Active" | "Inactive"
   applicants?: Applicant[]
 }
 

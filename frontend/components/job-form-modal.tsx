@@ -28,7 +28,19 @@ interface JobFormModalProps {
   isLoading?: boolean
 }
 
-const departments = ["Engineering", "Marketing", "Sales", "HR", "Product", "Operations"] as const
+const departments = [
+  "Engineering",
+  "Marketing",
+  "Sales",
+  "HR",
+  "Product",
+  "Operations",
+  "Design",
+  "Data & Analytics",
+  "Customer Success",
+  "Business Operations",
+  "Human Resources"
+] as const
 
 export function JobFormModal({ open, onClose, onSubmit, job, isLoading = false }: JobFormModalProps) {
   const [formData, setFormData] = useState<CreateJobRequest>({
