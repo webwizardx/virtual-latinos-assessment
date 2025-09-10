@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\JobPostFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -20,6 +21,15 @@ class JobPost extends Model
         'description',
         'department',
         'is_active',
+    ];
+
+    /**
+     * The accessors to append to the model's array form.
+     *
+     * @var array
+     */
+    protected $appends = [
+        'status',
     ];
 
     protected static function newFactory()
@@ -67,5 +77,12 @@ class JobPost extends Model
     public function getLatestApplicationDateAttribute()
     {
         return $this->applicants()->latest('job_post_applicant.applied_at')->first()?->pivot?->applied_at;
+    }
+
+    public function status(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->is_active ? 'Active' : 'Inactive',
+        );
     }
 }
