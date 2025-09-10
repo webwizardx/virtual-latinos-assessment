@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreJobPostRequest;
+use App\Http\Requests\UpdateJobPostRequest;
 use App\Models\JobPost;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Validation\Rule;
 
 class JobPostController extends Controller
 {
@@ -43,14 +44,9 @@ class JobPostController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreJobPostRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'department' => 'nullable|string|max:255',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validated();
 
         $jobPost = JobPost::create($validated);
 
@@ -70,14 +66,9 @@ class JobPostController extends Controller
         ]);
     }
 
-    public function update(Request $request, JobPost $jobPost): JsonResponse
+    public function update(UpdateJobPostRequest $request, JobPost $jobPost): JsonResponse
     {
-        $validated = $request->validate([
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'sometimes|required|string',
-            'department' => 'nullable|string|max:255',
-            'is_active' => 'sometimes|boolean',
-        ]);
+        $validated = $request->validated();
 
         $jobPost->update($validated);
 

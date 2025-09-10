@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $payload = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
+        $payload = $request->validated();
 
         if (!Auth::attempt($payload)) {
             return response()->json(['message' => 'Invalid credentials'], 401);
