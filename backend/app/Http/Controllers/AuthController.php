@@ -27,6 +27,11 @@ class AuthController extends Controller
         ], 200);
     }
 
+    public function currentUser(Request $request)
+    {
+        return response()->json(['message' => 'User fetched successfully', 'data' => $request->user()], 200);
+    }
+
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
