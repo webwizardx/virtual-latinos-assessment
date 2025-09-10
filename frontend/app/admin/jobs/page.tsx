@@ -105,6 +105,7 @@ export default function JobBoardPage() {
         description: error instanceof Error ? error.message : "Failed to delete job post",
         variant: "destructive",
       })
+      throw error // Re-throw to let the table component handle the loading state
     }
   }
 

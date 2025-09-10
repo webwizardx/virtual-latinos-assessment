@@ -16,6 +16,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination"
 import { Edit, Trash2, Search, Users } from "lucide-react"
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog"
 import type { JobPost } from "@/lib/types"
 import type { JobPostsApiResponse } from "@/lib/api/job-posts"
 
@@ -47,6 +48,9 @@ export function JobTable({
   const [searchQuery, setSearchQuery] = useState("")
   const [departmentFilter, setDepartmentFilter] = useState("all")
   const [statusFilter, setStatusFilter] = useState<'all' | 'true' | 'false'>("all")
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [jobToDelete, setJobToDelete] = useState<JobPost | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value)
@@ -61,6 +65,28 @@ export function JobTable({
   const handleStatusChange = (value: typeof statusFilter) => {
     setStatusFilter(value)
     onStatusFilter(value)
+  }
+
+  const handleDeleteClick = (job: JobPost) => {
+    setJobToDelete(job)
+    setDeleteDialogOpen(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!jobToDelete) return
+
+    try {
+      setIsDeleting(true)
+      await onDelete(jobToDelete.id)
+    } finally {
+      setIsDeleting(false)
+      setJobToDelete(null)
+    }
+  }
+
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false)
+    setJobToDelete(null)
   }
 
   const formatDate = (dateString: string) => {
@@ -270,8 +296,9 @@ export function JobTable({
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => onDelete(job.id)}
+                        onClick={() => handleDeleteClick(job)}
                         className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                        title="Delete job"
                       >
                         <Trash2 className="h-4 w-4" />
                         <span className="sr-only">Delete job</span>
@@ -297,6 +324,23 @@ export function JobTable({
           </Pagination>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmationDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="Delete Job Post"
+        description={
+          jobToDelete
+            ? `Are you sure you want to delete "${jobToDelete.title}"? This action cannot be undone and will permanently remove the job post and all associated data.`
+            : ""
+        }
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="destructive"
+        onConfirm={handleDeleteConfirm}
+        isLoading={isDeleting}
+      />
     </div>
   )
 }
