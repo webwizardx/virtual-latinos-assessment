@@ -56,12 +56,10 @@ export default async function JobApplicantsPage({ params }: { params: { id: stri
 
   return (
     <div className="container mx-auto py-6 space-y-6">
-      {/* Header */}
       <div className="flex items-center gap-4">
         <GoBackButton />
       </div>
 
-      {/* Job Info Card */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">Applicants for: {job.data.title}</CardTitle>
@@ -69,7 +67,6 @@ export default async function JobApplicantsPage({ params }: { params: { id: stri
         </CardHeader>
       </Card>
 
-      {/* Applicants Table */}
       <Card>
         <CardHeader>
           <CardTitle>Applicant List</CardTitle>

@@ -89,7 +89,6 @@ export function JobTable({ jobPostsData, onEdit, onDelete, onViewApplicants }: J
     const { current_page, last_page } = jobPostsData.meta;
     const items = [];
 
-    // Previous button
     items.push(
       <PaginationItem key="prev">
         <PaginationPrevious
@@ -98,8 +97,6 @@ export function JobTable({ jobPostsData, onEdit, onDelete, onViewApplicants }: J
         />
       </PaginationItem>,
     );
-
-    // Page numbers
     const startPage = Math.max(1, current_page - 2);
     const endPage = Math.min(last_page, current_page + 2);
 
@@ -151,7 +148,6 @@ export function JobTable({ jobPostsData, onEdit, onDelete, onViewApplicants }: J
       );
     }
 
-    // Next button
     items.push(
       <PaginationItem key="next">
         <PaginationNext
@@ -172,7 +168,6 @@ export function JobTable({ jobPostsData, onEdit, onDelete, onViewApplicants }: J
 
   return (
     <div className="space-y-4">
-      {/* Filter and Search Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 items-center gap-2">
           <div className="relative flex-1 max-w-sm">
@@ -220,7 +215,6 @@ export function JobTable({ jobPostsData, onEdit, onDelete, onViewApplicants }: J
         </div>
       </div>
 
-      {/* Data Table */}
       <div className="rounded-lg border border-border bg-card">
         <Table>
           <TableHeader>
@@ -301,7 +295,6 @@ export function JobTable({ jobPostsData, onEdit, onDelete, onViewApplicants }: J
         </Table>
       </div>
 
-      {/* Pagination */}
       {jobPostsData.meta.last_page > 1 && (
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
@@ -315,7 +308,6 @@ export function JobTable({ jobPostsData, onEdit, onDelete, onViewApplicants }: J
         </div>
       )}
 
-      {/* Delete Confirmation Dialog */}
       <ConfirmationDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
