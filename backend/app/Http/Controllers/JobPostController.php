@@ -30,6 +30,7 @@ class JobPostController extends Controller
 
         $perPage = $request->get('per_page', 15);
         $perPage = min($perPage, 100);
+        $query->orderBy('created_at', 'desc');
         $paginator = $query->paginate($perPage);
 
         return response()->json([
@@ -103,6 +104,7 @@ class JobPostController extends Controller
 
         $perPage = $request->get('per_page', 15);
         $perPage = min($perPage, 100);
+        $query->orderBy('job_post_applicant.applied_at', 'desc');
         $paginator = $query->paginate($perPage);
 
         return response()->json([
