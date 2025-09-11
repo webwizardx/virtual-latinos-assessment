@@ -1,46 +1,46 @@
-"use client"
+'use client';
 
-import type React from "react"
+import type React from 'react';
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { motion } from "framer-motion"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, Briefcase } from "lucide-react"
-import { useAuth } from "@/hooks/use-auth"
-import { AuthGuard } from "@/components/auth-guard"
-import type { LoginRequest } from "@/lib/auth-service"
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Loader2, Briefcase } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import { AuthGuard } from '@/components/AuthGuard';
+import type { LoginRequest } from '@/lib/auth-service';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
-  const router = useRouter()
-  const { login, isLoading, isAuthenticated } = useAuth()
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const router = useRouter();
+  const { login, isLoading, isAuthenticated } = useAuth();
 
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      router.push("/admin/jobs")
+      router.push('/admin/jobs');
     }
-  }, [isAuthenticated, router])
+  }, [isAuthenticated, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError("")
+    e.preventDefault();
+    setError('');
 
     try {
-      const credentials: LoginRequest = { email, password }
-      await login(credentials)
-      router.push("/admin/jobs")
+      const credentials: LoginRequest = { email, password };
+      await login(credentials);
+      router.push('/admin/jobs');
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred during login. Please try again.")
+      setError(err instanceof Error ? err.message : 'An error occurred during login. Please try again.');
     }
-  }
+  };
 
   return (
     <AuthGuard requireAuth={false}>
@@ -56,7 +56,7 @@ export default function LoginPage() {
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                 className="mx-auto w-12 h-12 bg-primary rounded-full flex items-center justify-center"
               >
                 <Briefcase className="w-6 h-6 text-primary-foreground" />
@@ -115,7 +115,7 @@ export default function LoginPage() {
                       Signing in...
                     </>
                   ) : (
-                    "Sign In"
+                    'Sign In'
                   )}
                 </Button>
               </form>
@@ -124,5 +124,5 @@ export default function LoginPage() {
         </motion.div>
       </div>
     </AuthGuard>
-  )
+  );
 }

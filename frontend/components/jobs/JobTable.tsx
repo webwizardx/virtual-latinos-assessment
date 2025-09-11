@@ -1,11 +1,11 @@
-"use client"
+'use client';
 
-import { useState } from "react"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useEffect, useState } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Pagination,
   PaginationContent,
@@ -14,132 +14,124 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@/components/ui/pagination"
-import { Edit, Trash2, Search, Users } from "lucide-react"
-import { ConfirmationDialog } from "@/components/ui/confirmation-dialog"
-import type { JobPost } from "@/lib/types"
-import type { JobPostsApiResponse } from "@/lib/api/job-posts"
+} from '@/components/ui/pagination';
+import { Edit, Trash2, Search, Users } from 'lucide-react';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
+import type { JobPost } from '@/lib/types';
+import type { JobPostsApiResponse } from '@/app/admin/jobs/actions';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 interface JobTableProps {
-  data: JobPostsApiResponse
-  isLoading?: boolean
-  onEdit: (job: JobPost) => void
-  onDelete: (jobId: number) => void
-  onJobClick: (job: JobPost) => void
-  onViewApplicants: (jobId: number) => void
-  onPageChange: (page: number) => void
-  onSearch: (query: string) => void
-  onDepartmentFilter: (department: string) => void
-  onStatusFilter: (status: string) => void
+  jobPostsData: JobPostsApiResponse;
+  onEdit: (job: JobPost) => void;
+  onDelete: (jobId: number) => Promise<void>;
+  onViewApplicants: (jobId: number) => void;
 }
 
-export function JobTable({
-  data,
-  isLoading = false,
-  onEdit,
-  onDelete,
-  onJobClick,
-  onViewApplicants,
-  onPageChange,
-  onSearch,
-  onDepartmentFilter,
-  onStatusFilter,
-}: JobTableProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [departmentFilter, setDepartmentFilter] = useState("all")
-  const [statusFilter, setStatusFilter] = useState<'all' | 'true' | 'false'>("all")
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [jobToDelete, setJobToDelete] = useState<JobPost | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
+export function JobTable({ jobPostsData, onEdit, onDelete, onViewApplicants }: JobTableProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [departmentFilter, setDepartmentFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'true' | 'false'>('all');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [jobToDelete, setJobToDelete] = useState<JobPost | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleSearchChange = (value: string) => {
-    setSearchQuery(value)
-    onSearch(value)
-  }
+    setSearchQuery(value);
+    const params = new URLSearchParams(window.location.search);
+    params.set('search', value);
+    router.push(`/admin/jobs?${params.toString()}`);
+  };
 
   const handleDepartmentChange = (value: string) => {
-    setDepartmentFilter(value)
-    onDepartmentFilter(value)
-  }
+    setDepartmentFilter(value);
+    const params = new URLSearchParams(window.location.search);
+    params.set('department', value);
+    router.push(`/admin/jobs?${params.toString()}`);
+  };
 
   const handleStatusChange = (value: typeof statusFilter) => {
-    setStatusFilter(value)
-    onStatusFilter(value)
-  }
+    setStatusFilter(value);
+    const params = new URLSearchParams(window.location.search);
+    params.set('is_active', value);
+    router.push(`/admin/jobs?${params.toString()}`);
+  };
 
   const handleDeleteClick = (job: JobPost) => {
-    setJobToDelete(job)
-    setDeleteDialogOpen(true)
-  }
+    setJobToDelete(job);
+    setDeleteDialogOpen(true);
+  };
 
   const handleDeleteConfirm = async () => {
-    if (!jobToDelete) return
+    if (!jobToDelete) return;
 
     try {
-      setIsDeleting(true)
-      await onDelete(jobToDelete.id)
+      setIsDeleting(true);
+      await onDelete(jobToDelete.id);
+      router.push(`/admin/jobs`);
     } finally {
-      setIsDeleting(false)
-      setJobToDelete(null)
+      setIsDeleting(false);
+      setJobToDelete(null);
     }
-  }
-
-  const handleDeleteCancel = () => {
-    setDeleteDialogOpen(false)
-    setJobToDelete(null)
-  }
+  };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "2-digit",
-    })
-  }
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+    });
+  };
 
   const renderPaginationItems = () => {
-    const { current_page, last_page } = data.meta
-    const items = []
+    const { current_page, last_page } = jobPostsData.meta;
+    const items = [];
 
     // Previous button
     items.push(
       <PaginationItem key="prev">
         <PaginationPrevious
-          onClick={() => current_page > 1 && onPageChange(current_page - 1)}
-          className={current_page <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+          onClick={() => current_page > 1 && router.push(`/admin/jobs?page=${current_page - 1}`)}
+          className={current_page <= 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
         />
       </PaginationItem>,
-    )
+    );
 
     // Page numbers
-    const startPage = Math.max(1, current_page - 2)
-    const endPage = Math.min(last_page, current_page + 2)
+    const startPage = Math.max(1, current_page - 2);
+    const endPage = Math.min(last_page, current_page + 2);
 
     if (startPage > 1) {
       items.push(
         <PaginationItem key={1}>
-          <PaginationLink onClick={() => onPageChange(1)} className="cursor-pointer">
+          <PaginationLink onClick={() => router.push(`/admin/jobs?page=1`)} className="cursor-pointer">
             1
           </PaginationLink>
         </PaginationItem>,
-      )
+      );
       if (startPage > 2) {
         items.push(
           <PaginationItem key="ellipsis1">
             <PaginationEllipsis />
           </PaginationItem>,
-        )
+        );
       }
     }
 
     for (let i = startPage; i <= endPage; i++) {
       items.push(
         <PaginationItem key={i}>
-          <PaginationLink onClick={() => onPageChange(i)} isActive={i === current_page} className="cursor-pointer">
+          <PaginationLink
+            onClick={() => router.push(`/admin/jobs?page=${i}`)}
+            isActive={i === current_page}
+            className="cursor-pointer"
+          >
             {i}
           </PaginationLink>
         </PaginationItem>,
-      )
+      );
     }
 
     if (endPage < last_page) {
@@ -148,29 +140,35 @@ export function JobTable({
           <PaginationItem key="ellipsis2">
             <PaginationEllipsis />
           </PaginationItem>,
-        )
+        );
       }
       items.push(
         <PaginationItem key={last_page}>
-          <PaginationLink onClick={() => onPageChange(last_page)} className="cursor-pointer">
+          <PaginationLink onClick={() => router.push(`/admin/jobs?page=${last_page}`)} className="cursor-pointer">
             {last_page}
           </PaginationLink>
         </PaginationItem>,
-      )
+      );
     }
 
     // Next button
     items.push(
       <PaginationItem key="next">
         <PaginationNext
-          onClick={() => current_page < last_page && onPageChange(current_page + 1)}
-          className={current_page >= last_page ? "pointer-events-none opacity-50" : "cursor-pointer"}
+          onClick={() => current_page < last_page && router.push(`/admin/jobs?page=${current_page + 1}`)}
+          className={current_page >= last_page ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
         />
       </PaginationItem>,
-    )
+    );
 
-    return items
-  }
+    return items;
+  };
+
+  useEffect(() => {
+    setSearchQuery(searchParams.get('search') || '');
+    setDepartmentFilter(searchParams.get('department') || 'all');
+    setStatusFilter((searchParams.get('is_active') as typeof statusFilter) || 'all');
+  }, [searchParams]);
 
   return (
     <div className="space-y-4">
@@ -236,27 +234,18 @@ export function JobTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                  Loading job posts...
-                </TableCell>
-              </TableRow>
-            ) : data.data.length === 0 ? (
+            {jobPostsData.data.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                   No job posts found.
                 </TableCell>
               </TableRow>
             ) : (
-              data.data.map((job) => (
+              jobPostsData.data.map((job) => (
                 <TableRow key={job.id} className="hover:bg-muted/50">
                   <TableCell className="font-mono text-sm">{job.id}</TableCell>
                   <TableCell>
-                    <button
-                      onClick={() => onJobClick(job)}
-                      className="text-left   focus:outline-none"
-                    >
+                    <button className="text-left focus:outline-none">
                       <div className="font-medium">{job.title}</div>
                       <div className="text-sm text-muted-foreground line-clamp-1">
                         {job.description.substring(0, 60)}...
@@ -270,10 +259,10 @@ export function JobTable({
                   </TableCell>
                   <TableCell>
                     <Badge
-                      variant={job.is_active ? "default" : "secondary"}
-                      className={job.is_active ? "bg-green-100 text-green-800 hover:bg-green-100" : ""}
+                      variant={job.is_active ? 'default' : 'secondary'}
+                      className={job.is_active ? 'bg-green-100 text-green-800 hover:bg-green-100' : ''}
                     >
-                      {job.is_active ? "Active" : "Inactive"}
+                      {job.is_active ? 'Active' : 'Inactive'}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{formatDate(job.created_at)}</TableCell>
@@ -313,11 +302,12 @@ export function JobTable({
       </div>
 
       {/* Pagination */}
-      {data.meta.last_page > 1 && (
+      {jobPostsData.meta.last_page > 1 && (
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Showing {(data.meta.current_page - 1) * data.meta.per_page + 1} to{" "}
-            {Math.min(data.meta.current_page * data.meta.per_page, data.meta.total)} of {data.meta.total} results
+            Showing {(jobPostsData.meta.current_page - 1) * jobPostsData.meta.per_page + 1} to{' '}
+            {Math.min(jobPostsData.meta.current_page * jobPostsData.meta.per_page, jobPostsData.meta.total)} of{' '}
+            {jobPostsData.meta.total} results
           </div>
           <Pagination>
             <PaginationContent>{renderPaginationItems()}</PaginationContent>
@@ -333,7 +323,7 @@ export function JobTable({
         description={
           jobToDelete
             ? `Are you sure you want to delete "${jobToDelete.title}"? This action cannot be undone and will permanently remove the job post and all associated data.`
-            : ""
+            : ''
         }
         confirmText="Delete"
         cancelText="Cancel"
@@ -342,5 +332,5 @@ export function JobTable({
         isLoading={isDeleting}
       />
     </div>
-  )
+  );
 }
